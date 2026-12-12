@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para ti ❤️</title>
+
+  <script>
+    // =========================================================================
+    // 🟢 ZONA DE EDICIÓN FÁCIL (SOLO TOCA ESTA PARTE, LO DEMÁS NO LO TOQUES) 🟢
+    // =========================================================================
+
+    const VIDEO_DE_FONDO       = "video/hello.mp4";
+    const AUDIO_DE_ENTRADA     = "sonido/amor.mp3"; // Pon aquí el audio de la pantalla de inicio (o "" si no quieres)
+    const VIDEO_MINI_IZQUIERDA = "video/juan.mp4"; // Video del lado izquierdo (o "" si no quieres)
+    const IMAGEN_KITTY         = "Fotos/kitty.png";
+    const IMAGEN_BOLITA        = "Fotos/amo.jpg"; // Se le quita el fondo blanco automáticamente en el código
+    const TEXTO_DE_ENTRADA     = "Toca la cartita para abrir ✨";
+
+    // Pon la ruta del video de cada canción en "video:". Si alguna no tiene video, déjalo como ""
+    const MIS_10_CANCIONES = [
+      { titulo: "Virgen", artista: "Adolescent's Orquesta", imagen: "Fotos/1.jpeg", audio: "sonido/.1.mp3", video: "video/-1.mp4" },
+      { titulo: "Te Imagino ", artista: "Myke Towers", imagen: "Fotos/2.jpeg", audio: "sonido/.2.mp3", video: "video/-2.mp4" },
+      { titulo: "Inmortal ", artista: "Aventura", imagen: "Fotos/3.jpeg", audio: "sonido/.3.mp3", video: "video/-3.mp4" },
+      { titulo: "Una y Otra Vez ", artista: "Manuel Medrano", imagen: "Fotos/4.jpeg", audio: "sonido/.4.mp3", video: "video/-4.mp4" },
+      { titulo: "Hasta La Muerte ", artista: "Eslabon Armado", imagen: "Fotos/5.jpeg", audio: "sonido/.5.mp3", video: "video/-5.mp4" },
+      { titulo: "Loco", artista: "Beéle", imagen: "Fotos/6.jpeg", audio: "sonido/.6.mp3", video: "video/-6.mp4" },
+      { titulo: "Por Fin Te Encontré ", artista: "Cali Y El Dandee y Juan Magán", imagen: "Fotos/7.jpeg", audio: "sonido/.7.mp3", video: "video/-7.mp4" },
+      { titulo: "Aloha ", artista: "Beéle", imagen: "Fotos/8.jpeg", audio: "sonido/.8.mp3", video: "video/-8.mp4" },
+      { titulo: "MMXX'S ", artista: "Virlán García", imagen: "Fotos/9.jpeg", audio: "sonido/.9.mp3", video: "video/-9.mp4" },
+      { titulo: "Te Encontré ", artista: "El Vega", imagen: "Fotos/10.jpeg", audio: "sonido/.10.mp3", video: "video/-10.mp4" }
+    ];
+
+    // =========================================================================
+    // 🔴 FIN DE LA ZONA DE EDICIÓN — DE AQUÍ PARA ABAJO NO TOCAR NADA 🔴
+    // =========================================================================
+  </script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0a0a0c;
+      color: #fff;
+    }
+
+    .pantalla-entrada {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    .pantalla-entrada.desvanecer {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .video-fondo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .capa-oscura {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.25);
+      z-index: 1;
+    }
+
+    .contenido-entrada {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .kitty-boton {
+      width: 210px;
+      background: transparent;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
+      cursor: pointer;
+      animation: flotar 2.5s ease-in-out infinite;
+      transition: transform 0.3s ease;
+    }
+
+    .kitty-boton:hover {
+      transform: scale(1.1) rotate(-3deg);
+    }
+
+    .texto-indicacion {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+
+    @keyframes flotar {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .pantalla-musica {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #0a0a0c;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1;
+      transition: opacity 1s ease;
+    }
+
+    .oculto {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .video-cancion-fondo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.6) saturate(1.15);
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      pointer-events: none;
+    }
+
+    .video-cancion-fondo.visible {
+      opacity: 1;
+    }
+
+    .mini-video-dock {
+      position: fixed;
+      left: 0;
+      bottom: 120px;
+      z-index: 3;
+      display: none;
+      align-items: center;
+      transform: translateX(0);
+      transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .mini-video-dock.activo {
+      display: flex;
+    }
+
+    .mini-video-dock.escondido {
+      transform: translateX(-175px);
+    }
+
+    .mini-video-izquierda {
+      width: 175px;
+      height: 220px;
+      border-radius: 0 26px 26px 0;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-left: none;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .mini-video-izquierda video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .mini-video-flecha-btn {
+      width: 28px;
+      height: 54px;
+      margin-left: -1px;
+      border-radius: 0 14px 14px 0;
+      background: rgba(24, 24, 28, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-left: none;
+      color: #fff;
+      font-size: 1.15rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 4px 6px 16px rgba(0, 0, 0, 0.4);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .mini-video-flecha-btn:hover {
+      background: rgba(42, 42, 50, 0.95);
+    }
+
+    @media (max-width: 600px) {
+      .mini-video-dock {
+        bottom: 152px;
+      }
+
+      .mini-video-dock.escondido {
+        transform: translateX(-150px);
+      }
+
+      .mini-video-izquierda {
+        width: 150px;
+        height: 190px;
+        border-radius: 0 24px 24px 0;
+      }
+    }
+
+    .carrusel-contenedor {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 360px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1200px;
+      margin-bottom: 32px;
+    }
+
+    .carrusel {
+      position: relative;
+      width: 260px;
+      height: 320px;
+      transform-style: preserve-3d;
+    }
+
+    .tarjeta-album {
+      position: absolute;
+      width: 260px;
+      height: 320px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      transition: all 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tarjeta-album img {
+      width: 100%;
+      height: 245px;
+      object-fit: cover;
+    }
+
+    .tarjeta-info {
+      padding: 12px;
+      text-align: center;
+      background: rgba(20, 20, 20, 0.45);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .tarjeta-info h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tarjeta-info p {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .reproductor-barra {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 92%;
+      max-width: 720px;
+      padding: 14px 24px;
+      border-radius: 36px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .reproductor-superior {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .controles {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .controles button {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.4rem;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .controles button:hover {
+      transform: scale(1.15);
+    }
+
+    .info-mini {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 6px 16px 6px 8px;
+      border-radius: 30px;
+      min-width: 220px;
+    }
+
+    .info-mini img {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .textos-mini {
+      display: flex;
+      flex-direction: column;
+    }
+
+    #mini-titulo {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    #mini-artista {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .volumen-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .volumen-control input {
+      width: 75px;
+      accent-color: #fff;
+      cursor: pointer;
+    }
+
+    .barra-seek-fila {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .seek-pista {
+      position: relative;
+      flex: 1;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .seek-rayita-fondo {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+    }
+
+    .seek-rayita-progreso {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: #fff;
+      transition: width 0.08s linear;
+    }
+
+    .seek-kitty-bolita {
+      position: absolute;
+      left: 0%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+      transition: transform 0.15s ease;
+    }
+
+    .seek-pista:hover .seek-kitty-bolita {
+      transform: translate(-50%, -50%) scale(1.15);
+    }
+  </style>
+</head>
+<body>
+
+  <section id="pantalla-entrada" class="pantalla-entrada">
+    <video autoplay loop muted playsinline id="video-fondo" class="video-fondo"></video>
+    <div class="capa-oscura"></div>
+
+    <div class="contenido-entrada">
+      <img src="" alt="Toca para abrir" id="btn-entrar" class="kitty-boton">
+      <p id="texto-indicacion" class="texto-indicacion"></p>
+    </div>
+
+    <audio id="audio-entrada" autoplay loop preload="auto"></audio>
+  </section>
+
+  <main id="pantalla-musica" class="pantalla-musica oculto">
+    <video id="video-cancion-fondo" class="video-cancion-fondo" loop muted playsinline preload="metadata"></video>
+
+    <div id="mini-video-dock" class="mini-video-dock">
+      <div class="mini-video-izquierda">
+        <video id="video-mini-izq" loop muted playsinline preload="metadata"></video>
+      </div>
+      <button id="btn-flecha-mini-izq" class="mini-video-flecha-btn" title="Esconder/Mostrar video">‹</button>
+    </div>
+
+    <div class="carrusel-contenedor">
+      <div id="carrusel" class="carrusel"></div>
+    </div>
+
+    <div class="reproductor-barra">
+      <div class="reproductor-superior">
+        <div class="controles">
+          <button id="btn-anterior" title="Anterior">⏮</button>
+          <button id="btn-play" title="Reproducir/Pausar">▶</button>
+          <button id="btn-siguiente" title="Siguiente">⏭</button>
+        </div>
+
+        <div class="info-mini">
+          <img id="mini-portada" src="" alt="Portada">
+          <div class="textos-mini">
+            <span id="mini-titulo">Título</span>
+            <span id="mini-artista">Artista</span>
+          </div>
+        </div>
+
+        <div class="volumen-control">
+          <span>🔊</span>
+          <input type="range" id="control-volumen" min="0" max="1" step="0.05" value="0.8">
+        </div>
+      </div>
+
+      <div class="barra-seek-fila">
+        <span id="tiempo-actual">0:00</span>
+        <div id="seek-pista" class="seek-pista" title="Arrastra o toca para adelantar/atrasar">
+          <div class="seek-rayita-fondo">
+            <div id="seek-rayita-progreso" class="seek-rayita-progreso"></div>
+          </div>
+          <img id="seek-kitty-bolita" class="seek-kitty-bolita" src="" alt="Hello Kitty">
+        </div>
+        <span id="tiempo-total">0:00</span>
+      </div>
+    </div>
+
+    <audio id="audio-player"></audio>
+  </main>
+
+  <script>
+    const videoEl = document.getElementById("video-fondo");
+    videoEl.src = VIDEO_DE_FONDO;
+    videoEl.loop = true;
+    videoEl.load();
+    videoEl.addEventListener("ended", () => {
+      videoEl.currentTime = 0;
+      videoEl.play().catch(() => {});
+    });
+
+    const miniVideoDock = document.getElementById("mini-video-dock");
+    const videoMiniIzq = document.getElementById("video-mini-izq");
+    const btnFlechaMiniIzq = document.getElementById("btn-flecha-mini-izq");
+    let miniVideoEscondido = false;
+
+    if (VIDEO_MINI_IZQUIERDA) {
+      miniVideoDock.classList.add("activo");
+      videoMiniIzq.src = VIDEO_MINI_IZQUIERDA;
+      videoMiniIzq.loop = true;
+      videoMiniIzq.muted = true;
+      videoMiniIzq.load();
+      videoMiniIzq.play().catch(() => {});
+      videoMiniIzq.addEventListener("ended", () => {
+        videoMiniIzq.currentTime = 0;
+        videoMiniIzq.play().catch(() => {});
+      });
+    }
+
+    btnFlechaMiniIzq.addEventListener("click", (e) => {
+      e.stopPropagation();
+      miniVideoEscondido = !miniVideoEscondido;
+      miniVideoDock.classList.toggle("escondido", miniVideoEscondido);
+      btnFlechaMiniIzq.textContent = miniVideoEscondido ? "›" : "‹";
+      if (!miniVideoEscondido && VIDEO_MINI_IZQUIERDA) {
+        videoMiniIzq.play().catch(() => {});
+      }
+    });
+
+    const audioEntrada = document.getElementById("audio-entrada");
+    let enPantallaEntrada = true;
+
+    function intentarReproducirEntrada() {
+      if (!enPantallaEntrada || !AUDIO_DE_ENTRADA) return;
+      if (audioEntrada.paused) {
+        audioEntrada.play().then(() => {
+          limpiarListenersEntrada();
+        }).catch(() => {});
+      }
+    }
+
+    function limpiarListenersEntrada() {
+      document.removeEventListener("pointerdown", intentarReproducirEntrada);
+      document.removeEventListener("keydown", intentarReproducirEntrada);
+    }
+
+    if (AUDIO_DE_ENTRADA) {
+      audioEntrada.src = AUDIO_DE_ENTRADA;
+      audioEntrada.loop = true;
+      audioEntrada.load();
+      intentarReproducirEntrada();
+      audioEntrada.addEventListener("canplay", intentarReproducirEntrada, { once: true });
+      document.addEventListener("pointerdown", intentarReproducirEntrada);
+      document.addEventListener("keydown", intentarReproducirEntrada);
+    }
+
+    function quitarFondoBlancoEnCodigo(src, imgElemento, umbral = 235) {
+      if (!src || !imgElemento) return;
+      imgElemento.src = src;
+
+      const tempImg = new Image();
+      tempImg.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = tempImg.naturalWidth || tempImg.width;
+          canvas.height = tempImg.naturalHeight || tempImg.height;
+          if (!canvas.width || !canvas.height) return;
+
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          ctx.drawImage(tempImg, 0, 0);
+
+          const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const data = frame.data;
+
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            if (r >= umbral && g >= umbral && b >= umbral) {
+              data[i + 3] = 0;
+            }
+          }
+
+          ctx.putImageData(frame, 0, 0);
+          imgElemento.src = canvas.toDataURL("image/png");
+        } catch (err) {
+          // Si el navegador bloquea canvas por seguridad local (file://), conserva la imagen original
+          imgElemento.src = src;
+        }
+      };
+      tempImg.src = src;
+    }
+
+    document.getElementById("btn-entrar").src = IMAGEN_KITTY;
+    document.getElementById("texto-indicacion").textContent = TEXTO_DE_ENTRADA;
+    quitarFondoBlancoEnCodigo(IMAGEN_BOLITA, document.getElementById("seek-kitty-bolita"), 230);
+
+    const videoCancionFondo = document.getElementById("video-cancion-fondo");
+    videoCancionFondo.loop = true;
+    videoCancionFondo.addEventListener("ended", () => {
+      videoCancionFondo.currentTime = 0;
+      if (reproduciendo) {
+        videoCancionFondo.play().catch(() => {});
+      }
+    });
+
+    let indiceActual = 0;
+    let reproduciendo = false;
+    let tokenVideo = 0;
+    let arrastrandoSeek = false;
+
+    const pantallaEntrada = document.getElementById("pantalla-entrada");
+    const pantallaMusica = document.getElementById("pantalla-musica");
+    const btnEntrar = document.getElementById("btn-entrar");
+    const carrusel = document.getElementById("carrusel");
+    const audioPlayer = document.getElementById("audio-player");
+
+    const btnPlay = document.getElementById("btn-play");
+    const btnAnterior = document.getElementById("btn-anterior");
+    const btnSiguiente = document.getElementById("btn-siguiente");
+    const miniPortada = document.getElementById("mini-portada");
+    const miniTitulo = document.getElementById("mini-titulo");
+    const miniArtista = document.getElementById("mini-artista");
+    const controlVolumen = document.getElementById("control-volumen");
+
+    const seekPista = document.getElementById("seek-pista");
+    const seekProgreso = document.getElementById("seek-rayita-progreso");
+    const seekKittyBolita = document.getElementById("seek-kitty-bolita");
+    const tiempoActualEl = document.getElementById("tiempo-actual");
+    const tiempoTotalEl = document.getElementById("tiempo-total");
+
+    function formatearTiempo(segundos) {
+      if (!Number.isFinite(segundos) || segundos < 0) return "0:00";
+      const min = Math.floor(segundos / 60);
+      const seg = Math.floor(segundos % 60);
+      return `${min}:${seg < 10 ? "0" : ""}${seg}`;
+    }
+
+    function actualizarBarraVisual(porcentaje) {
+      const clamped = Math.max(0, Math.min(100, porcentaje));
+      seekProgreso.style.width = `${clamped}%`;
+      seekKittyBolita.style.left = `${clamped}%`;
+    }
+
+    function calcularPorcentajeDesdeEvento(clientX) {
+      const rect = seekPista.getBoundingClientRect();
+      if (rect.width <= 0) return 0;
+      const x = Math.max(0, Math.min(rect.width, clientX - rect.left));
+      return (x / rect.width) * 100;
+    }
+
+    seekPista.addEventListener("pointerdown", (e) => {
+      arrastrandoSeek = true;
+      seekPista.setPointerCapture(e.pointerId);
+      const pct = calcularPorcentajeDesdeEvento(e.clientX);
+      actualizarBarraVisual(pct);
+      if (Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
+        const nuevoTiempo = (pct / 100) * audioPlayer.duration;
+        tiempoActualEl.textContent = formatearTiempo(nuevoTiempo);
+      }
+    });
+
+    seekPista.addEventListener("pointermove", (e) => {
+      if (!arrastrandoSeek) return;
+      const pct = calcularPorcentajeDesdeEvento(e.clientX);
+      actualizarBarraVisual(pct);
+      if (Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
+        const nuevoTiempo = (pct / 100) * audioPlayer.duration;
+        tiempoActualEl.textContent = formatearTiempo(nuevoTiempo);
+      }
+    });
+
+    seekPista.addEventListener("pointerup", (e) => {
+      if (!arrastrandoSeek) return;
+      arrastrandoSeek = false;
+      seekPista.releasePointerCapture(e.pointerId);
+      const pct = calcularPorcentajeDesdeEvento(e.clientX);
+      actualizarBarraVisual(pct);
+      if (Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
+        audioPlayer.currentTime = (pct / 100) * audioPlayer.duration;
+      }
+    });
+
+    audioPlayer.addEventListener("loadedmetadata", () => {
+      tiempoTotalEl.textContent = formatearTiempo(audioPlayer.duration);
+    });
+
+    audioPlayer.addEventListener("timeupdate", () => {
+      if (arrastrandoSeek) return;
+      tiempoActualEl.textContent = formatearTiempo(audioPlayer.currentTime);
+      if (Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
+        actualizarBarraVisual((audioPlayer.currentTime / audioPlayer.duration) * 100);
+        tiempoTotalEl.textContent = formatearTiempo(audioPlayer.duration);
+      }
+    });
+
+    MIS_10_CANCIONES.forEach((cancion, index) => {
+      const tarjeta = document.createElement("div");
+      tarjeta.className = "tarjeta-album";
+      tarjeta.innerHTML = `
+        <img src="${cancion.imagen}" alt="${cancion.titulo}">
+        <div class="tarjeta-info">
+          <h3>${cancion.titulo}</h3>
+          <p>${cancion.artista}</p>
+        </div>
+      `;
+      tarjeta.addEventListener("click", () => {
+        indiceActual = index;
+        actualizarCarrusel(true);
+      });
+      carrusel.appendChild(tarjeta);
+    });
+
+    const tarjetas = document.querySelectorAll(".tarjeta-album");
+
+    function cargarVideoCancion(cancion, debeReproducir) {
+      const tokenActual = ++tokenVideo;
+
+      if (!cancion.video) {
+        videoCancionFondo.classList.remove("visible");
+        videoCancionFondo.pause();
+        return;
+      }
+
+      const urlDestino = new URL(cancion.video, window.location.href).href;
+
+      videoCancionFondo.oncanplay = null;
+      videoCancionFondo.onerror = null;
+
+      if (videoCancionFondo.src !== urlDestino) {
+        videoCancionFondo.classList.remove("visible");
+        videoCancionFondo.src = urlDestino;
+        videoCancionFondo.currentTime = 0;
+        videoCancionFondo.load();
+      } else {
+        videoCancionFondo.currentTime = 0;
+      }
+
+      const activarCuandoListo = () => {
+        if (tokenActual !== tokenVideo) return;
+        videoCancionFondo.classList.add("visible");
+        if (debeReproducir) {
+          videoCancionFondo.play().catch(() => {});
+        } else {
+          videoCancionFondo.pause();
+        }
+      };
+
+      if (videoCancionFondo.readyState >= 3) {
+        activarCuandoListo();
+      } else {
+        videoCancionFondo.oncanplay = activarCuandoListo;
+        videoCancionFondo.onerror = () => {
+          if (tokenActual !== tokenVideo) return;
+          videoCancionFondo.classList.remove("visible");
+        };
+      }
+    }
+
+    function actualizarCarrusel(reproducirAhora = false) {
+      tarjetas.forEach((tarjeta, index) => {
+        const diferencia = index - indiceActual;
+
+        if (diferencia === 0) {
+          tarjeta.style.transform = "translateX(0px) scale(1) rotateY(0deg)";
+          tarjeta.style.zIndex = 5;
+          tarjeta.style.opacity = 1;
+        } else if (Math.abs(diferencia) <= 2) {
+          const desplazamiento = diferencia * 165;
+          const escala = 1 - Math.abs(diferencia) * 0.15;
+          const rotacion = diferencia > 0 ? -25 : 25;
+          tarjeta.style.transform = `translateX(${desplazamiento}px) scale(${escala}) rotateY(${rotacion}deg)`;
+          tarjeta.style.zIndex = 5 - Math.abs(diferencia);
+          tarjeta.style.opacity = 0.85;
+        } else {
+          tarjeta.style.transform = `translateX(${diferencia * 150}px) scale(0.5)`;
+          tarjeta.style.zIndex = 1;
+          tarjeta.style.opacity = 0;
+        }
+      });
+
+      const actual = MIS_10_CANCIONES[indiceActual];
+      miniPortada.src = actual.imagen;
+      miniTitulo.textContent = actual.titulo;
+      miniArtista.textContent = actual.artista;
+
+      if (audioPlayer.src !== new URL(actual.audio, window.location.href).href) {
+        audioPlayer.src = actual.audio;
+        actualizarBarraVisual(0);
+        tiempoActualEl.textContent = "0:00";
+        tiempoTotalEl.textContent = "0:00";
+      }
+
+      if (reproducirAhora) {
+        audioPlayer.play();
+        reproduciendo = true;
+        btnPlay.textContent = "⏸";
+      }
+
+      cargarVideoCancion(actual, reproduciendo);
+    }
+
+    btnEntrar.addEventListener("click", () => {
+      enPantallaEntrada = false;
+      limpiarListenersEntrada();
+      audioEntrada.pause();
+      audioEntrada.currentTime = 0;
+      pantallaEntrada.classList.add("desvanecer");
+      pantallaMusica.classList.remove("oculto");
+      if (VIDEO_MINI_IZQUIERDA && !miniVideoEscondido) {
+        videoMiniIzq.play().catch(() => {});
+      }
+      actualizarCarrusel(true);
+    });
+
+    btnPlay.addEventListener("click", () => {
+      const actual = MIS_10_CANCIONES[indiceActual];
+      if (reproduciendo) {
+        audioPlayer.pause();
+        videoCancionFondo.pause();
+        btnPlay.textContent = "▶";
+      } else {
+        audioPlayer.play();
+        if (actual.video) {
+          videoCancionFondo.play().catch(() => {});
+        }
+        btnPlay.textContent = "⏸";
+      }
+      reproduciendo = !reproduciendo;
+    });
+
+    btnSiguiente.addEventListener("click", () => {
+      indiceActual = (indiceActual + 1) % MIS_10_CANCIONES.length;
+      actualizarCarrusel(true);
+    });
+
+    btnAnterior.addEventListener("click", () => {
+      indiceActual = (indiceActual - 1 + MIS_10_CANCIONES.length) % MIS_10_CANCIONES.length;
+      actualizarCarrusel(true);
+    });
+
+    controlVolumen.addEventListener("input", (e) => {
+      audioPlayer.volume = e.target.value;
+    });
+
+    audioPlayer.addEventListener("ended", () => {
+      indiceActual = (indiceActual + 1) % MIS_10_CANCIONES.length;
+      actualizarCarrusel(true);
+    });
+
+    actualizarCarrusel(false);
+  </script>
+</body>
+</html>
